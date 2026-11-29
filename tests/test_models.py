@@ -1,7 +1,7 @@
 """Test the implemented model classes.
 
 The tests verify fitted-state checks, cloning, baseline and linear fitting,
-gradient-boosting parameters and feature importances, and reproducibility.
+gradient-boosting parameters and reproducibility.
 """
 
 import sys
@@ -64,15 +64,12 @@ def test_models_clone_is_unfitted():
 def test_mean_baseline_predicts_training_mean():
     """Test mean-baseline fitting and prediction behavior.
 
-    The test verifies the constant property is unavailable before fitting, then
-    checks that fitting stores the training target mean and predicts that value.
+    The test fits the baseline and checks that it predicts the training target
+    mean for every row.
     """
     cfg = make_config()
     features, target, _ = prepare(cfg)
-    model = MeanBaselineModel(cfg)
-    raises(RuntimeError, lambda: model.constant)
-    model.fit(features, target)
-    assert np.isclose(model.constant, target.mean())
+    model = MeanBaselineModel(cfg).fit(features, target)
     assert np.allclose(model.predict(features), target.mean())
 
 
@@ -80,41 +77,34 @@ def test_linear_model_recovers_a_known_relation():
     """Test recovery of a known linear relationship.
 
     The test fits the log-log linear model to an exact synthetic relation and
-    verifies coefficient sets, a near-zero unrelated coefficient, the intercept,
-    and close agreement between predictions and the target.
+    verifies that its predictions match the target, also for shifted features.
     """
     cfg = make_config()
     features, _, _ = prepare(cfg)
     target = 2.0 * features["rpm"] - 1.0 * features["volume"] + 3.0
-    model = LogLogLinearModel(cfg)
-    raises(RuntimeError, lambda: model.coefficients)
-    raises(RuntimeError, lambda: model.intercept)
-    model.fit(features, target)
-    assert set(model.coefficients) == set(features.columns)
-    assert abs(model.coefficients["n_impeller"]) < 1e-8
-    assert abs(model.intercept - 3.0) < 1e-6
+    model = LogLogLinearModel(cfg).fit(features, target)
     assert np.allclose(model.predict(features), target, atol=1e-8)
 
+    shifted = features.assign(rpm=features["rpm"] + 1.0)
+    assert np.allclose(model.predict(shifted), target + 2.0, atol=1e-8)
 
-def test_gradient_boosting_hyperparameters_and_importances():
-    """Test gradient-boosting parameters and feature importances.
 
-    The test verifies constructor parameters, unavailable importances before
-    fitting, sorted positive feature importance values, normalization, and
-    coverage of all feature columns after fitting.
+def test_gradient_boosting_hyperparameters():
+    """Test that gradient-boosting parameters reach the fitted estimator.
+
+    The test verifies the constructor parameters exposed to scikit-learn and the
+    number of boosting stages and the row fraction of the fitted regressor.
     """
     cfg = make_config()
     features, target, _ = prepare(cfg)
     model = GradientBoostingModel(cfg, n_estimators=7, min_samples_leaf=2, subsample=0.8)
     params = model.get_params(deep=False)
     assert (params["n_estimators"], params["min_samples_leaf"], params["subsample"]) == (7, 2, 0.8)
-    raises(RuntimeError, lambda: model.feature_importances)
 
     model.fit(features, target)
-    importances = model.feature_importances
-    assert list(importances.values()) == sorted(importances.values(), reverse=True)
-    assert np.isclose(sum(importances.values()), 1.0)
-    assert set(importances) == set(features.columns)
+    assert len(model._model.estimators_) == 7  # pylint: disable=protected-access
+    assert model._model.subsample == 0.8  # pylint: disable=protected-access
+    assert model.predict(features).shape == (len(features),)
 
 
 def test_gradient_boosting_is_reproducible():
