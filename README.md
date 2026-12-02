@@ -175,7 +175,7 @@ Spoločný kód je v predkoch. `BaseVisualiser` obsahuje nastavenie štýlu, tvo
 
 ### Iné:
 
-\- **Vkladanie závislostí (Dependency Injection):** každý komponent dostane `ConfigManager` v konštruktore a sám si konfiguráciu nenačítava. V testoch sa preto dá podstrčiť testovacia konfigurácia.
+- **Vkladanie závislostí (Dependency Injection):** každý komponent dostane `ConfigManager` v konštruktore a sám si konfiguráciu nenačítava. V testoch sa preto dá podstrčiť testovacia konfigurácia.
 - **Šablónová metóda (Template Method):** `BaseVisualiser._plot_grid()` určuje postup kreslenia (mriežka, popisy, uloženie) a konkrétny graf sa doplní ako funkcia. `BaseModel.run()` vždy volá `fit()` a potom `predict()`, ktoré dopĺňajú potomkovia.
 - **Stratégia (Strategy):** `Metrics` vyberá sadu metrík podľa toho, či je cieľ na log10 škále. Modely sú zameniteľné stratégie, ktoré `Evaluator` porovnáva.
 - **Preťaženie operátorov:** `ConfigManager` podporuje `cfg["a.b"]` a `"a.b" in cfg` (`__getitem__`, `__contains__`), `DataLoader` podporuje `len(loader)` a `loader["rpm"]` (`__len__`, `__getitem__`). Komponenty majú čitateľný `__repr__`.
