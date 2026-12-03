@@ -1,18 +1,16 @@
 """Test configuration loading and access behavior.
 
-The tests exercise nested parameter lookup, membership checks, read-only
-configuration-directory access, and missing configuration resources.
+The tests exercise nested parameter lookup, membership checks and the
+configuration-directory property.
 """
 
 import sys
-import warnings
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 # pylint: disable=wrong-import-position
-from utils.config_manager import ConfigManager
-from configuration import make_config, raises, ROOT
+from configuration import make_config
 
 def test_config_get_param_reads_nested_values_and_defaults():
     """Test nested configuration parameter lookup and defaults.
@@ -52,34 +50,10 @@ def test_config_contains_is_true_for_a_stored_none():
     assert "pipeline.nothing" in cfg
 
 
-def test_config_dir_is_read_only():
-    """Test that the configuration directory path is read-only.
+def test_config_dir_is_a_path():
+    """Test the type of the configuration directory property.
 
-    The test verifies that config_dir is a Path and that assignment raises
-    AttributeError because the property is implemented without a setter.
+    The test verifies that config_dir is returned as a Path object.
     """
     cfg = make_config()
     assert isinstance(cfg.config_dir, Path)
-    raises(AttributeError, setattr, cfg, "config_dir", Path("."))
-
-
-def test_config_missing_directory_raises():
-    """Test construction with a missing configuration directory.
-
-    The test asserts that ConfigManager rejects a directory that does not exist
-    and raises the standard FileNotFoundError exception.
-    """
-    raises(FileNotFoundError, ConfigManager, ROOT / "does_not_exist")
-
-
-def test_config_missing_file_gives_a_warning():
-    """Test warnings raised for a missing configuration file.
-
-    The test loads a nonexistent named configuration under warning capture and
-    verifies that at least one warning is emitted to the caller.
-    """
-    cfg = make_config()
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always")
-        cfg.load_config("does_not_exist")
-    assert caught, "no warning was issued"

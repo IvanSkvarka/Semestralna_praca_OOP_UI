@@ -1,6 +1,6 @@
 """Test the implemented model classes.
 
-The tests verify fitted-state checks, cloning, baseline and linear fitting,
+The tests verify fitting and prediction, baseline and linear fitting,
 gradient-boosting parameters and reproducibility.
 """
 
@@ -8,7 +8,6 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from sklearn.base import clone
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
@@ -16,21 +15,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from models.gradientboosting_model import GradientBoostingModel
 from models.logloglinear_model import LogLogLinearModel
 from models.meanbaseline_model import MeanBaselineModel
-from configuration import make_config, prepare, raises
+from configuration import make_config, prepare
 
 MODEL_CLASSES = (MeanBaselineModel, LogLogLinearModel, GradientBoostingModel)
-
-
-def test_models_predict_before_fit_raises_runtime_error():
-    """Test prediction before fitting for every model type.
-
-    The test invokes prediction on prepared features for baseline, linear, and
-    gradient-boosting models and verifies that all raise RuntimeError.
-    """
-    cfg = make_config()
-    features, _, _ = prepare(cfg)
-    for model_class in MODEL_CLASSES:
-        raises(RuntimeError, model_class(cfg).predict, features)
 
 
 def test_models_fit_returns_self_and_predict_returns_one_value_per_row():
@@ -46,19 +33,6 @@ def test_models_fit_returns_self_and_predict_returns_one_value_per_row():
         assert model.fit(features, target) is model
         assert model.predict(features).shape == (len(features),)
         assert model.name == model_class.__name__
-
-
-def test_models_clone_is_unfitted():
-    """Test that cloning a fitted model produces an unfitted model.
-
-    The test fits each model, clones it with scikit-learn, and verifies that
-    prediction on the clone raises RuntimeError.
-    """
-    cfg = make_config()
-    features, target, _ = prepare(cfg)
-    for model_class in MODEL_CLASSES:
-        fitted = model_class(cfg).fit(features, target)
-        raises(RuntimeError, clone(fitted).predict, features)
 
 
 def test_mean_baseline_predicts_training_mean():

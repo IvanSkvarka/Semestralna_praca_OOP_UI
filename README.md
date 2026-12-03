@@ -211,12 +211,12 @@ DataLoader -> EDAnalyzer -> Preprocessor -> HyperparameterTuner -> Evaluator
 6. Metriky. Na log10 škále sa počíta R2, RMSE a MAE, na pôvodnej škále RMSE a MAE (po spätnej transformácii 10^x). Hodnotia sa predikcie zo všetkých zložení dokopy, priemer a smerodajná odchýlka cez zloženia. Modely sa radia podľa R2 na log10 škále.
 
 ## Testy
-Testy používajú malú syntetickú dátovú sadu z `tests/configuration.py`. Spustíte ich z koreňového adresára:
+Testy používajú malú syntetickú dátovú sadu z `tests/test_config.py`. Spustíte ich z koreňového adresára:
 ```bash
 python tests/run_all_tests.py
 ```
 
-Skript vypíše výsledok každého testu a na konci súhrn, napríklad `32 passed, 0 failed`.
+Skript v prípade zlyhania vyvolá chybu.
 
 ## Autor a licencia
 Autor: Ivan Škvarka, Strojní fakulta ČVUT v Praze, odbor Automatizace a průmyslová informatika (magisterské štúdium, 1. ročník).
