@@ -22,7 +22,7 @@ class Metrics:
     If the target is on the log10 scale, the metrics are reported on the log10 scale
     and on the original scale (`*_orig`). Otherwise only the plain metrics are used.
     """
-    def __init__(self, log_target: bool = True) -> None:
+    def __init__(self, log_target: bool = False) -> None:
         """Configures regression metrics for the target scale used by the pipeline.
 
         Uses log-scale scores and inverse-transformed error metrics when logging is enabled.
